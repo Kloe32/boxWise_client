@@ -38,9 +38,9 @@ const Nav = () => {
   return (
     <div className="inset-x-0 top-0 z-15 font-primary flex justify-center">
       <div className="flex bg-accent2 w-full py-4 px-4 sm:px-6 md:px-10 rounded-2xl md:rounded-full text-white text-2xl justify-between items-center shadow-md shadow-white/25">
-        <div>
+        <NavLink to="/">
           <img src={logo} alt="" className="w-20 sm:w-24" />
-        </div>
+        </NavLink>
 
         {/* Desktop nav links */}
         <div className="hidden lg:flex justify-center items-center gap-10">
@@ -144,7 +144,9 @@ const Nav = () => {
         }`}
       >
         <div className="flex items-center justify-between p-5 border-b border-white/10">
-          <img src={logo} alt="" className="w-20" />
+          <NavLink to="/" onClick={() => setMobileOpen(false)}>
+            <img src={logo} alt="" className="w-20" />
+          </NavLink>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}

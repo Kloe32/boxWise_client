@@ -1,4 +1,5 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
 import logo from "/logo.png";
 const Footer = () => {
   return (
@@ -13,10 +14,24 @@ const Footer = () => {
         </div>
 
         <nav className="flex flex-wrap items-center gap-4 sm:gap-6 text-base sm:text-lg text-white/80">
-          <span>Find Unit</span>
-          <span>How it works</span>
-          <span>Contact Us</span>
-          <span>FAQ</span>
+          <NavLink
+            to="/find-unit"
+            className="hover:text-white transition-colors"
+          >
+            Find Unit
+          </NavLink>
+          <NavLink
+            to="/#how-it-works"
+            className="hover:text-white transition-colors"
+          >
+            How it works
+          </NavLink>
+          <NavLink to="/contact" className="hover:text-white transition-colors">
+            Contact Us
+          </NavLink>
+          <NavLink to="/#faq" className="hover:text-white transition-colors">
+            FAQ
+          </NavLink>
         </nav>
       </div>
 

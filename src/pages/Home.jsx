@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useEffect } from "react";
 import hero from "/hero.png";
 import Footer from "../components/Footer";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   FaArrowRight,
   FaWarehouse,
   FaRegCalendarCheck,
   FaCheckDouble,
 } from "react-icons/fa";
+
 const detailArray = [
   {
     step: "1",
@@ -47,6 +48,17 @@ const faqArray = [
 ];
 const Home = () => {
   const navigate = useNavigate();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const el = document.querySelector(hash);
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
+      }
+    }
+  }, [hash]);
+
   return (
     <div className="min-h-screen font-primary text-white">
       <section className="flex justify-center w-full flex-col gap-10 sm:gap-15 p-3 sm:p-5">
@@ -73,7 +85,10 @@ const Home = () => {
           </div>
         </div>
 
-        <div className="mt-4 rounded-3xl border bg-accent2 border-white/20 p-5 sm:p-8 md:p-10">
+        <div
+          id="how-it-works"
+          className="mt-4 rounded-3xl border bg-accent2 border-white/20 p-5 sm:p-8 md:p-10"
+        >
           <h3 className="mb-6 sm:mb-8 text-2xl font-primary-bold sm:text-4xl">
             How it works
           </h3>
@@ -98,7 +113,7 @@ const Home = () => {
           </div>
         </div>
 
-        <div className="mt-4">
+        <div id="faq" className="mt-4">
           <h3 className="mb-8 text-2xl font-primary-bold sm:text-4xl">FAQ</h3>
           <div className="grid gap-6 md:grid-cols-2">
             {faqArray.map((item, index) => (

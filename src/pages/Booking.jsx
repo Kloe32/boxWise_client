@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 const Booking = () => {
   const { userData, setUserData } = useUser();
   const [unitTypes, setUnitTypes] = useState([]);
+  const [sizeFilter, setSizeFilter] = useState("all");
   const [currentStep, setCurrentStep] = useState(1);
   const [maxStepReached, setMaxStepReached] = useState(1);
   const [selectedUnitType, setSelectedUnitType] = useState(null);
@@ -146,7 +147,7 @@ const Booking = () => {
   const steps = [
     { step: 1, title: "Pick a unit type" },
     { step: 2, title: "Choose Date" },
-    { step: 3, title: "Confirm & Reserve" },
+    { step: 3, title: "Confirm & Book" },
   ];
   const durationOptions = [
     { value: "3", label: "3 months" },
@@ -158,7 +159,12 @@ const Booking = () => {
     medium: ["Single-room furniture", "Appliances", "Bicycle or sports gear"],
     large: ["Full household move", "Office equipment", "Bulky furniture sets"],
   };
-  const formatDateISO = (date) => date.toISOString().split("T")[0];
+  const formatDateISO = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
   const today = new Date();
   const maxDate = new Date();
   maxDate.setDate(today.getDate() + 10);
@@ -321,7 +327,7 @@ const Booking = () => {
         storeItemToLocalStorage(STORAGE_KEY.USER_DATA, updatedUser);
         setUserData(updatedUser);
       } catch (error) {
-        console.log("Error Updating Address");
+        console.log("Error Updating Address", error);
       }
     }
   };
@@ -336,7 +342,7 @@ const Booking = () => {
     }
     setIsMakingBooking(true);
     try {
-      const response = await axiosInstance.post("/bookings", {
+      const response = await axiosInstance.post(API_ROUTES.CREATE_BOOKING, {
         unit_id: selectedUnitType.available_units[0]?.id,
         start_date: moveInDate,
         duration: Number(duration),
@@ -453,98 +459,122 @@ const Booking = () => {
           <div className="flex flex-col gap-5 border-b border-white/20 p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3">
               <span className="text-lg text-white">Size:</span>
-              <button className="flex items-center gap-3 rounded-xl border border-white/20 px-5 py-2.5 text-md">
-                All Sizes
-                <span className="text-white/60">
+              <div className="relative">
+                <select
+                  value={sizeFilter}
+                  onChange={(e) => setSizeFilter(e.target.value)}
+                  className="appearance-none rounded-xl border border-white/20 bg-white/10 pl-5 pr-10 py-2.5 text-md text-white outline-none focus:border-primary cursor-pointer"
+                >
+                  <option value="all" className="text-black">
+                    All Sizes
+                  </option>
+                  <option value="small" className="text-black">
+                    Small
+                  </option>
+                  <option value="medium" className="text-black">
+                    Medium
+                  </option>
+                  <option value="large" className="text-black">
+                    Large
+                  </option>
+                </select>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/60">
                   <FaChevronDown />
                 </span>
-              </button>
+              </div>
             </div>
           </div>
         )}
 
         {currentStep === 1 ? (
           <div className="grid gap-5 sm:gap-7 p-4 sm:p-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {unitTypes.map((type) => {
-              const image = getImageForUnitType(type?.type_name);
-              return (
-                <div
-                  key={type?.id}
-                  className={`rounded-2xl border border-white/20 bg-accent2 p-6 ${type?.available_units.length === 0 ? "opacity-50" : "cursor-pointer hover:bg-white/10"}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-bold font-primary-bold">
-                      {type.type_name}
-                    </h3>
-                    <span className="rounded-full border border-white/30 px-2.5 py-1 text-sm text-white/70">
-                      {type.type_name.trim().charAt(0).toUpperCase()}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-md font-primary-bold text-white/80">
-                    {parseInt(type?.sqft)} sqft • {type?.dimensions}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-center rounded-2xl border border-white/20 bg-white/5 p-7">
-                    <img src={image} className="w-full" alt="" />
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between ">
-                    <span className="text-white/60 text-md">From</span>
-                    <span className="font-primary-bold text-lg">
-                      $ {type?.price}
-                    </span>
-                  </div>
-
-                  <div className="mt-4">
-                    <p className="text-sm text-white/70">Fits</p>
-                    <ul className="mt-2 space-y-1.5">
-                      {(
-                        fitsItems[type.type_name?.toLowerCase()] ||
-                        fitsItems.small
-                      ).map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-2 text-sm text-white/60"
-                        >
-                          <span className="h-1.5 w-1.5 rounded-full bg-primary/70" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <button
-                    className={`mt-6 w-full rounded-xl border border-white/20 py-2.5 text-base text-white/90 cursor-pointer ${
-                      type?.available_units.length === 0
-                        ? "bg-white/10 opacity-50 cursor-not-allowed"
-                        : selectedUnitType?.id === type?.id
-                          ? "bg-primary"
-                          : "bg-white/10 hover:bg-primary"
-                    }`}
-                    onClick={() =>
-                      type?.available_units.length > 0 && handleSelectUnit(type)
-                    }
-                    disabled={type?.available_units.length === 0}
+            {unitTypes
+              .filter(
+                (type) =>
+                  sizeFilter === "all" ||
+                  type.type_name.toLowerCase() === sizeFilter,
+              )
+              .map((type) => {
+                const image = getImageForUnitType(type?.type_name);
+                return (
+                  <div
+                    key={type?.id}
+                    className={`rounded-2xl border border-white/20 bg-accent2 p-6 ${type?.available_units.length === 0 ? "opacity-50" : "cursor-pointer hover:bg-white/10"}`}
                   >
-                    {type?.available_units.length === 0
-                      ? "All Booked"
-                      : "Select Unit"}
-                  </button>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl font-bold font-primary-bold">
+                        {type.type_name}
+                      </h3>
+                      <span className="rounded-full border border-white/30 px-2.5 py-1 text-sm text-white/70">
+                        {type.type_name.trim().charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-md font-primary-bold text-white/80">
+                      {parseInt(type?.sqft)} sqft • {type?.dimensions}
+                    </p>
 
-                  {type?.available_units.length === 0 ? (
-                    <p className="mt-2 text-center text-sm text-red-400/80 font-primary-bold">
-                      No units available at the moment
-                    </p>
-                  ) : type?.available_units.length <= 3 ? (
-                    <p className="mt-2 text-center text-sm text-amber-400/90 font-primary-bold">
-                      {type.available_units.length === 1
-                        ? "1 unit left"
-                        : `${type.available_units.length} units left`}
-                    </p>
-                  ) : null}
-                </div>
-              );
-            })}
+                    <div className="mt-5 flex items-center justify-center rounded-2xl border border-white/20 bg-white/5 p-7">
+                      <img src={image} className="w-full" alt="" />
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between ">
+                      <span className="text-white/60 text-md">From</span>
+                      <span className="font-primary-bold text-lg">
+                        $ {type?.price}
+                      </span>
+                    </div>
+
+                    <div className="mt-4">
+                      <p className="text-sm text-white/70">Fits</p>
+                      <ul className="mt-2 space-y-1.5">
+                        {(
+                          fitsItems[type.type_name?.toLowerCase()] ||
+                          fitsItems.small
+                        ).map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-center gap-2 text-sm text-white/60"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary/70" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      className={`mt-6 w-full rounded-xl border border-white/20 py-2.5 text-base text-white/90 cursor-pointer ${
+                        type?.available_units.length === 0
+                          ? "bg-white/10 opacity-50 cursor-not-allowed"
+                          : selectedUnitType?.id === type?.id
+                            ? "bg-primary"
+                            : "bg-white/10 hover:bg-primary"
+                      }`}
+                      onClick={() =>
+                        type?.available_units.length > 0 &&
+                        handleSelectUnit(type)
+                      }
+                      disabled={type?.available_units.length === 0}
+                    >
+                      {type?.available_units.length === 0
+                        ? "All Booked"
+                        : "Select Unit"}
+                    </button>
+
+                    {type?.available_units.length === 0 ? (
+                      <p className="mt-2 text-center text-sm text-red-400/80 font-primary-bold">
+                        No units available at the moment
+                      </p>
+                    ) : type?.available_units.length <= 3 ? (
+                      <p className="mt-2 text-center text-sm text-amber-400/90 font-primary-bold">
+                        {type.available_units.length === 1
+                          ? "1 unit left"
+                          : `${type.available_units.length} units left`}
+                      </p>
+                    ) : null}
+                  </div>
+                );
+              })}
           </div>
         ) : currentStep === 2 ? (
           <div className="p-4 sm:p-6">
@@ -588,6 +618,9 @@ const Booking = () => {
                       </span>
                       <span className="text-white/60">▾</span>
                     </button>
+                    <p className="mt-1.5 text-xs text-white/40">
+                      You can select a date within the next 10 days.
+                    </p>
                     {isCalendarOpen && (
                       <>
                         <div
@@ -774,6 +807,11 @@ const Booking = () => {
                         placeholder="e.g.,Blk 210 Bukit Batok St"
                         className="mt-2 h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-md text-white outline-none focus:border-primary"
                       />
+                      {errors.addressLine1 && (
+                        <p className="mt-1 text-xs text-red-300">
+                          {errors.addressLine1}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="text-md text-white/70">
@@ -824,6 +862,11 @@ const Booking = () => {
                             West
                           </option>
                         </select>
+                        {errors.region && (
+                          <p className="mt-1 text-xs text-red-300">
+                            {errors.region}
+                          </p>
+                        )}
                       </div>
                       <div>
                         <label className="text-md text-white/70">
@@ -841,6 +884,11 @@ const Booking = () => {
                           placeholder="e.g., 123456"
                           className="mt-2 h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-md text-white outline-none focus:border-primary"
                         />
+                        {errors.postalCode && (
+                          <p className="mt-1 text-xs text-red-300">
+                            {errors.postalCode}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>

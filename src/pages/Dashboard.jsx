@@ -36,7 +36,12 @@ const Dashboard = () => {
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
   const [infoTitle, setInfoTitle] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
-  const formatDateISO = (date) => date.toISOString().split("T")[0];
+  const formatDateISO = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
   const toISODate = (value) => {
     if (!value) return null;
     const parsed = new Date(value);
@@ -171,7 +176,27 @@ const Dashboard = () => {
     setSelectedRequestBooking(booking);
     setRequestDate("");
     setRequestDuration("");
-    setError("");
+
+    // Pre-check edge case: no valid early return date available
+    if (type === "early-return") {
+      const bookingEndDate = toISODate(booking?.end_date);
+      const max = new Date();
+      max.setDate(max.getDate() + 10);
+      const maxDate = formatDateISO(max);
+      const effectiveMax =
+        bookingEndDate && bookingEndDate < maxDate ? bookingEndDate : maxDate;
+      const minDate = formatDateISO(new Date());
+      if (minDate > effectiveMax) {
+        setError(
+          "No valid early return date is available for this booking. Your booking end date may already be in the past.",
+        );
+      } else {
+        setError("");
+      }
+    } else {
+      setError("");
+    }
+
     setIsRequestModalOpen(true);
   };
 
@@ -236,7 +261,9 @@ const Dashboard = () => {
       return;
     }
     if (requestType === "early-return" && requestMinDate > effectiveMaxDate) {
-      setError("No valid early return date is available for this booking.");
+      setError(
+        "No valid early return date is available for this booking. Your booking end date may already be in the past.",
+      );
       return;
     }
     if (

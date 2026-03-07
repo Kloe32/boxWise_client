@@ -4,6 +4,8 @@ export const API_ROUTES = {
 
   //Unit ROUTES
   GET_UNIT_TYPE_URL: "/unit-type/client/stats",
+  CREATE_BOOKING: "/bookings/create",
+  
 };
 
 export const STORAGE_KEY = {

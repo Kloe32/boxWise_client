@@ -37,7 +37,7 @@ const Contact = () => {
                     BoxWise Self-Storage (Main Office)
                   </p>
                   <p className="text-white/70">Bukit Batok Street 10</p>
-                  <p className="text-white/70">#11-01, Singapore 621212</p>
+                  <p className="text-white/70">Singapore 621212</p>
                 </div>
               </div>
               <div className="flex items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
